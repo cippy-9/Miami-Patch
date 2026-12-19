@@ -12,6 +12,28 @@
 
 ---
 
+## Miami-Patch (this fork)
+
+A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3, with two payload-only changes:
+
+- **Vivid color filter**: replaces the Matrix preset (number 11). More saturation, more contrast and a small exposure boost. Pick it in the VI-PATCH tab → Picture.
+- **More accurate police**: `police` and `police_ambient` accuracy goes from 35% to 45%, and `police_tactical` from 40% to 50%. It is applied automatically, with no on/off setting.
+
+Tested on GTA VI **01.002.001**, PS5 firmware **13.60**.
+
+> [!IMPORTANT]
+> These changes are in the source only. The included `src/vi-patch.elf`, the upstream releases and the Payload Manager source below do **not** have them. Build the payload yourself:
+>
+> ```bash
+> PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk bash src/build.sh
+> ```
+>
+> Then send the new `src/vi-patch.elf` before you start the game.
+
+The rest of this README is from the original VI-Patch.
+
+---
+
 VI-Patch is a set of patches for Grand Theft Auto VI. Use them with [PS Patch System](https://github.com/illusionyy/ps-patch-system), or with the **VI-Patch Payload**.
 
 ---
@@ -92,7 +114,7 @@ VI-Patch is a set of patches for Grand Theft Auto VI. Use them with [PS Patch Sy
   <tr><td align="center"><a href="images/color-filter/off.jpg"><img src="images/color-filter/off.jpg" width="260" alt="0 Off (the game)"></a><br>0 Off (the game)</td><td align="center"><a href="images/color-filter/vice-neon.jpg"><img src="images/color-filter/vice-neon.jpg" width="260" alt="1 Vice Neon"></a><br>1 Vice Neon</td><td align="center"><a href="images/color-filter/miami-pink.jpg"><img src="images/color-filter/miami-pink.jpg" width="260" alt="2 Miami Pink"></a><br>2 Miami Pink</td></tr>
   <tr><td align="center"><a href="images/color-filter/mexico-filter.jpg"><img src="images/color-filter/mexico-filter.jpg" width="260" alt="3 Mexico Filter"></a><br>3 Mexico Filter</td><td align="center"><a href="images/color-filter/golden-hour.jpg"><img src="images/color-filter/golden-hour.jpg" width="260" alt="4 Golden Hour"></a><br>4 Golden Hour</td><td align="center"><a href="images/color-filter/synthwave.jpg"><img src="images/color-filter/synthwave.jpg" width="260" alt="5 Synthwave"></a><br>5 Synthwave</td></tr>
   <tr><td align="center"><a href="images/color-filter/noir.jpg"><img src="images/color-filter/noir.jpg" width="260" alt="6 Noir"></a><br>6 Noir</td><td align="center"><a href="images/color-filter/old-film.jpg"><img src="images/color-filter/old-film.jpg" width="260" alt="7 Old Film"></a><br>7 Old Film</td><td align="center"><a href="images/color-filter/night-vision.jpg"><img src="images/color-filter/night-vision.jpg" width="260" alt="8 Night Vision"></a><br>8 Night Vision</td></tr>
-  <tr><td align="center"><a href="images/color-filter/bleach.jpg"><img src="images/color-filter/bleach.jpg" width="260" alt="9 Bleach"></a><br>9 Bleach</td><td align="center"><a href="images/color-filter/cold-blue.jpg"><img src="images/color-filter/cold-blue.jpg" width="260" alt="10 Cold Blue"></a><br>10 Cold Blue</td><td align="center"><a href="images/color-filter/matrix.jpg"><img src="images/color-filter/matrix.jpg" width="260" alt="11 Matrix"></a><br>11 Matrix</td></tr>
+  <tr><td align="center"><a href="images/color-filter/bleach.jpg"><img src="images/color-filter/bleach.jpg" width="260" alt="9 Bleach"></a><br>9 Bleach</td><td align="center"><a href="images/color-filter/cold-blue.jpg"><img src="images/color-filter/cold-blue.jpg" width="260" alt="10 Cold Blue"></a><br>10 Cold Blue</td><td align="center">11 Vivid<br>(this fork, no screenshot)</td></tr>
   </table>
 
 ---
