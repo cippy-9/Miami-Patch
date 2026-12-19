@@ -48,7 +48,7 @@
 #include "patches.h"
 #endif
 
-#define VERSION   "1.9.5"
+#define VERSION   "1.9.5-vivid-polis"
 #define DIR_      "/data/vi-patch"
 #define TITLE     "PPSA38500"
 #define LOCK_PORT 47991
@@ -2613,7 +2613,8 @@ static void rc_fast(void) {
 static const struct cf_prm CF_V_MEXICO[] = { {679, 1.0f, 0}, {680, 0.6f, 0}, {681, 0.2f, 0}, {654, 0.8f, 0} };
 static const struct cf_prm CF_V_BLEACH[] = { {984, 1.0f, 1.0f}, {1003, 0.4f, 0}, {1007, 1.4f, 0} };
 static const struct cf_prm CF_V_COLD[] = { {679, 0.5f, 0}, {680, 0.75f, 0}, {681, 1.0f, 0}, {654, 0.8f, 0} };
-static const struct cf_prm CF_V_MATRIX[] = { {679, 0.6f, 0}, {680, 1.0f, 0}, {681, 0.6f, 0}, {984, 1.0f, 1.0f}, {1007, 1.2f, 0} };
+/* Vivid: photo mode grading on, then saturation and contrast above 1.0 */
+static const struct cf_prm CF_V_VIVID[] = { {984, 1.0f, 1.0f}, {1003, 1.35f, 0}, {1007, 1.15f, 0}, {795, 0.2f, 0} };
 static const struct cf_preset CF_PRESETS[] = {
   { "Off", CF_GAME, 0, 0, NULL, 0 },
   { "Vice Neon", CF_GAME, 0x31ff0742u, 10, NULL, 0 },
@@ -2626,7 +2627,7 @@ static const struct cf_preset CF_PRESETS[] = {
   { "Night Vision", CF_GAME, 0xcbb5568au, 10, NULL, 0 },
   { "Bleach", CF_VARS, 0, 10, CF_V_BLEACH, CF_NV(CF_V_BLEACH) },
   { "Cold Blue", CF_VARS, 0, 10, CF_V_COLD, CF_NV(CF_V_COLD) },
-  { "Matrix", CF_VARS, 0, 10, CF_V_MATRIX, CF_NV(CF_V_MATRIX) },
+  { "Vivid", CF_VARS, 0, 10, CF_V_VIVID, CF_NV(CF_V_VIVID) },
 };
 #define CF_N (int)(sizeof CF_PRESETS / sizeof CF_PRESETS[0])
 /* ---- Color filter rows (VI-PATCH tab, payload only): one of the game's own timecycle modifiers as a live color look,
@@ -2737,6 +2738,28 @@ static void rows_tick(void) {
     gy_tick();
     rc_tick();
 }
+/* ------------------------------------------------------------ police accuracy (local mod, 01.002.001) */
+/* CCombatInfo pool [RVA 0xB0F7EF8] = {records, item size 0x210, count}; name hash at +0, accuracy (f32) at +0x160.
+   A record is written only while it holds the stock value, so another game build is left alone. The pool is filled
+   some time after start: checked once a second. */
+static void cop_tick(void) {
+    static const struct { const char *name; float stock, want; } C[] = {
+        { "police", 0.35f, 0.45f }, { "police_ambient", 0.35f, 0.45f }, { "police_tactical", 0.40f, 0.50f },
+    };
+    if (!g_game) return;
+    uint64_t pool = 0, rec = 0; uint32_t isz = 0, n = 0;
+    if (rc_rd(g_base + 0xB0F7EF8u, &pool, 8) || !pool) return;
+    if (rc_rd(pool, &rec, 8) || !rec || rc_rd(pool + 8, &isz, 4) || rc_rd(pool + 0xC, &n, 4) || isz != 0x210 || !n || n > 256) return;
+    for (uint32_t i = 0; i < n; i++) {
+        uint64_t a = rec + (uint64_t)i * isz; uint32_t h = 0; float v = 0;
+        if (rc_rd(a, &h, 4)) return;
+        for (size_t k = 0; k < sizeof C / sizeof C[0]; k++)
+            if (h == joaat_l(C[k].name) && !rc_rd(a + 0x160, &v, 4) && v == C[k].stock) {
+                int r = rc_wr(a + 0x160, &C[k].want, 4);
+                lg("Police accuracy: %s %d%% -> %d%%%s", C[k].name, (int)(C[k].stock * 100 + .5f), (int)(C[k].want * 100 + .5f), r ? " FAILED" : "");
+            }
+    }
+}
 /* ------------------------------------------------------------ resident loop: fov.txt, with or without the game */
 /* once a second: read fov.txt and (game running + cave present) write a new value */
 /* once a second while the game runs: make the own memory block once the game has finished starting (timecycle modifier
@@ -2798,6 +2821,7 @@ static void game_loop(pid_t pid, uint64_t base, const struct pgroup *fovg) {
         }
         own_tick();
         fov_tick();
+        cop_tick();
         int alive = 1;
         int64_t fast_at = now_ms() + 250, cf_at = 0;
         for (int64_t wait; (wait = t0 + 1000 - now_ms()) > 0;) {   /* pad every 50 ms, Color filter every 100 ms, rc_fast every 250 ms */
