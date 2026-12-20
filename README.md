@@ -11,7 +11,21 @@
 
 ---
 
-A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3. It adds [vi-lite](vi-lite/) for 01.003.001, and two payload-only changes for 01.002.001:
+A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
+
+## GTA VI 01.003.001 (latest)
+
+For **PPSA01547, 01.003.001** use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
+
+**Download:** [`vi-lite.elf`](vi-lite/vi-lite.elf), then send it before you start the game.
+
+| Vivid off | Vivid on (strength 10) |
+|---|---|
+| <a href="images/vivid/off.jpg"><img src="images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="images/vivid/on.jpg"><img src="images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
+
+## GTA VI 01.002.001
+
+The VI-Patch payload with two payload-only changes:
 
 - **Vivid color filter**: replaces the Matrix preset (number 11). More saturation, more contrast and a small exposure boost. Pick it in the VI-PATCH tab → Picture.
 - **More accurate police**: `police` and `police_ambient` accuracy goes from 35% to 45%, and `police_tactical` from 40% to 50%. It is applied automatically, with no on/off setting.
@@ -27,17 +41,7 @@ Tested on GTA VI **01.002.001**, PS5 firmware **13.60**.
 > PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk bash src/build.sh
 > ```
 
-### GTA VI 01.003.001
-
-For the newer game version (**PPSA01547, 01.003.001**) use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change above.
-
-**Download:** [`vi-lite.elf`](vi-lite/vi-lite.elf), then send it before you start the game.
-
-| Vivid off | Vivid on (strength 10) |
-|---|---|
-| <a href="images/vivid/off.jpg"><img src="images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="images/vivid/on.jpg"><img src="images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
-
-### Contributing
+## Contributing
 
 This is a personal fork and I am not actively maintaining it.
 
@@ -45,7 +49,7 @@ This is a personal fork and I am not actively maintaining it.
 - **New features:** not accepted here, but **you are welcome to fork** and use this as your base. [vi-lite](vi-lite/) already has its own tab in the game's Settings, with toggles and sliders, so you can add your own mods to it.
 - **Issues:** closed.
 
-### Credits
+## Credits
 
 This fork is other people's work with a few changes on top. Thank you to:
 
