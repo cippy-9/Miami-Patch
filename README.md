@@ -19,17 +19,19 @@ A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
 Tested on GTA VI **01.002.001**, PS5 firmware **13.60**.
 
 > [!IMPORTANT]
-> These changes are in the source only. The included `src/vi-patch.elf`, the upstream releases and Payload Manager source do **not** have them. Build the payload yourself:
+> For these changes on 01.002.001, send [`src/vi-patch.elf`](src/vi-patch.elf) from **this** repository before you start the game. The upstream releases and Payload Manager source do **not** have them.
+>
+> To build it yourself:
 >
 > ```bash
 > PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk bash src/build.sh
 > ```
->
-> Then send the new `src/vi-patch.elf` before you start the game.
 
 ### GTA VI 01.003.001
 
 For the newer game version (**PPSA01547, 01.003.001**) use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change above.
+
+**Download:** [`vi-lite.elf`](vi-lite/vi-lite.elf), then send it before you start the game.
 
 | Vivid off | Vivid on (strength 10) |
 |---|---|
