@@ -1,7 +1,7 @@
 /* vi-lite: a small set of GTA VI mods for 01.003.001 (PPSA01547).
  * Patches, menu, weather / time, FOV and dismemberment caves: VI-Patch by ZiZc3 (https://github.com/ZiZc3/VI-Patch).
  * 01.003.001 addresses for motion blur, depth of field, lens flare, intro logos and hidden settings: Akoi89's
- * PPSA01547.xml. Color filter method: SoftCastleCode. No Dark Edges: OverkillLabs3. FOV projection filter:
+ * PPSA01547.xml. Color filter method and Freecam: SoftCastleCode. No Dark Edges: OverkillLabs3. FOV projection filter:
  * Kemerd / VIctory-NVIDIA-RT (GPL-3.0). */
 #include <stdarg.h>
 #include <stdint.h>
@@ -25,7 +25,7 @@
 #include "patches.h"
 #include "menu.h"
 
-#define VERSION "0.6"
+#define VERSION "0.7"
 #define DIR_    "/data/vi-lite"
 #define TITLE   "PPSA01547"
 #define LOCK_PORT 47992
@@ -55,18 +55,19 @@ static pid_t g_pid_of_game;
 /* ------------------------------------------------------------ config: /data/vi-lite/config.txt */
 #define CFG DIR_ "/config.txt"
 static int g_on[32], g_vivid, g_strength, g_menu, g_dm, g_fov, g_feat;
+static int g_freecam;                  /* off unless asked for */
 static int g_weather, g_time;          /* not kept: every launch starts with the game's own weather and clock */
 static void load_config(void) {
     for (int i = 0; i < NG; i++) g_on[i] = 1;
     g_vivid = 1; g_strength = 10; g_menu = 1; g_dm = 0; g_fov = 0;
-    g_weather = 0; g_time = 0;
+    g_weather = 0; g_time = 0; g_freecam = 0;
     FILE *f = fopen(CFG, "r");
     if (!f) {
         if ((f = fopen(CFG, "w"))) {
             fprintf(f, "# VI-Lite " VERSION ": 1 = on, 0 = off. Read again every time GTA VI starts.\n"
                        "# Vivid strength: 1..10 (10 = full).\n");
             for (int i = 0; i < NG; i++) fprintf(f, "%s=1\n", GROUPS[i].name);
-            fprintf(f, "Vivid=1\nVivid strength=10\nDismemberment=0\nThird person FOV=0\n");
+            fprintf(f, "Vivid=1\nVivid strength=10\nDismemberment=0\nThird person FOV=0\nFreecam=0\n");
             fclose(f);
         }
         return;
@@ -80,6 +81,7 @@ static void load_config(void) {
         if (!strcmp(b, "Vivid")) g_vivid = v != 0;
         else if (!strcmp(b, "Vivid strength")) g_strength = v < 0 ? 0 : v > 10 ? 10 : v;
         else if (!strcmp(b, "Menu")) g_menu = v != 0;
+        else if (!strcmp(b, "Freecam")) g_freecam = v != 0;
         else if (!strcmp(b, "Dismemberment")) g_dm = v < 0 ? 0 : v > 100 ? 100 : v;
         else if (!strcmp(b, "Third person FOV")) g_fov = v < 0 ? 0 : v > 10 ? 10 : v;
         else for (int i = 0; i < NG; i++) if (!strcmp(b, GROUPS[i].name)) g_on[i] = v != 0;
@@ -125,7 +127,7 @@ static void save_config(void) {
                "# Vivid strength: 0..10 (10 = full).\n");
     for (int i = 0; i < NG; i++) fprintf(f, "%s=%d\n", GROUPS[i].name, g_on[i]);
     fprintf(f, "Vivid=%d\nVivid strength=%d\nMenu=%d\n", g_vivid, g_strength, g_menu);
-    fprintf(f, "Dismemberment=%d\nThird person FOV=%d\n", g_dm, g_fov);
+    fprintf(f, "Dismemberment=%d\nThird person FOV=%d\nFreecam=%d\n", g_dm, g_fov, g_freecam);
     fclose(f);
 }
 
@@ -204,13 +206,31 @@ static int fov_set(uint64_t base, int v) {
     return put_mem(g_pid_of_game, base + S_FOV, &pct, 4);
 }
 static int cave_put(pid_t pid, uint64_t base, const struct mcode *c) {
-    uint8_t cur[512];
+    uint8_t cur[1024];
     if (c->n > sizeof cur || get_mem(base + c->rva, cur, c->n)) return -1;
     if (!memcmp(cur, c->new_, c->n)) return 0;
     if (memcmp(cur, c->orig, c->n)) return -1;
     if (put_mem(pid, base + c->rva, c->new_, c->n) || phys_rw(base + c->rva, cur, c->n, 0)) return -1;
     return memcmp(cur, c->new_, c->n) ? -1 : 0;
 }
+/* Freecam (SoftCastleCode's code cave): R3 + D-pad Left in the game. Its state starts at FC_S (our bss): on, held
+   buttons, hook counters, ..., number of switches at +0x68. */
+static int freecam_set(uint64_t base, int v) {
+    uint32_t zero = 0;
+    if (!(g_feat & 8)) return -1;
+    if (group_set(base, &FC_HOOKS, v)) return -1;
+    return v ? 0 : put_mem(g_pid_of_game, base + FC_S, &zero, 4);       /* switched off: not flying next time */
+}
+static void freecam_tick(uint64_t base) {
+    static uint32_t toggles; static uint64_t game; static int ticks;
+    uint32_t s[4], t = 0;                                               /* on, held, pad hits, camera hits */
+    if (!(g_feat & 8) || !g_freecam) return;
+    if (game != g_cr3) { game = g_cr3; toggles = 0; ticks = 0; }
+    if (phys_rw(base + FC_S, s, sizeof s, 0) || phys_rw(base + FC_S + 0x68, &t, 4, 0)) return;
+    if (++ticks == 100) lg("Freecam hooks after 10 s: pad %u, camera %u", s[2], s[3]);
+    if (t != toggles) { toggles = t; notify("Freecam %s", s[0] ? "on (R3 + D-pad Left: back)" : "off"); }
+}
+
 /* the caves go in at every launch (nothing jumps there yet); the FOV jumps do nothing until a value is set */
 static void feat_install(pid_t pid, uint64_t base) {
     g_feat = 0;
@@ -227,6 +247,13 @@ static void feat_install(pid_t pid, uint64_t base) {
     if (!cave_put(pid, base, &FEAT_CAVES[3]) && group_state(base, &WX_HOOKS) <= S_DONE &&
         !put_mem(pid, base + RQ_WEATHER, &zero, 4) && !put_mem(pid, base + RQ_TIME, &zero, 4) &&
         !group_set(base, &WX_HOOKS, 1)) g_feat |= 4;
+    static const uint8_t blank[0x80];
+    if (!cave_put(pid, base, &FEAT_CAVES[4]) && group_state(base, &FC_HOOKS) <= S_DONE) {
+        g_feat |= 8;
+        if (group_state(base, &FC_HOOKS) == S_ORIG && put_mem(pid, base + FC_S, blank, sizeof blank)) g_feat &= ~8;
+        else if (g_freecam && freecam_set(base, 1)) g_feat &= ~8;
+    }
+    lg("Freecam: %s (%s)", g_feat & 8 ? "ready" : "NOT available", g_freecam ? "on" : "off");
     lg("Weather and time: %s", g_feat & 4 ? "ready" : "NOT available");
     lg("Third person FOV: %s (value %d)", g_feat & 1 ? "ready" : "NOT available", g_fov);
     lg("Dismemberment: %s (value %d%%)", g_feat & 2 ? "ready" : "NOT available", g_dm);
@@ -309,7 +336,8 @@ static void menu_tick(uint64_t base, int *last, int *synced) {
         int gi = r->group ? group_index(r->group) : -1;
         int have = r->kind == ROW_VIVID ? g_vivid : r->kind == ROW_STRENGTH ? g_strength :
                    r->kind == ROW_DM ? g_dm : r->kind == ROW_FOV ? g_fov :
-                   r->kind == ROW_WEATHER ? g_weather : r->kind == ROW_TIME ? g_time : gi >= 0 && g_on[gi];
+                   r->kind == ROW_WEATHER ? g_weather : r->kind == ROW_TIME ? g_time : r->kind == ROW_FREECAM ? g_freecam :
+                   gi >= 0 && g_on[gi];
         if (!*synced) {
             v = (uint32_t)have;
             if (!phys_rw(base + r->val_rva, &v, n, 1)) last[i] = have;
@@ -331,6 +359,10 @@ static void menu_tick(uint64_t base, int *last, int *synced) {
         }
         else if (r->kind == ROW_WEATHER) g_weather = want;       /* world_tick asks the game */
         else if (r->kind == ROW_TIME) g_time = want;
+        else if (r->kind == ROW_FREECAM) {
+            if (freecam_set(base, want)) { notify("Freecam: could not switch"); continue; }
+            g_freecam = want; notify("Freecam %s", want ? "ready: R3 + D-pad Left" : "disabled");
+        }
         else if (gi >= 0 && r->kind == ROW_START) { g_on[gi] = want; notify("%s %s (next start)", r->group, want ? "on" : "off"); }
         else if (gi >= 0) {
             if (group_set(base, &GROUPS[gi], want)) { notify("%s: could not switch", r->group); continue; }
@@ -400,6 +432,7 @@ static void game_loop(uint64_t base) {
         if (proc_cr3(g_pid_of_game) != g_cr3) return;   /* game gone: never walk its freed page tables */
         if (g_menu) menu_tick(base, last, &synced);
         world_tick(base);
+        freecam_tick(base);
         if (!(tick % 10)) {                             /* once a second: modifier table stable, then the host */
             int n = cf_mods_count(&m);
             if (n <= 0 || n != last_n) { last_n = n; stable = 0; host = -1; continue; }

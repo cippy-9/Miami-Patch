@@ -23,6 +23,7 @@ Settings are kept in `/data/vi-lite/config.txt`, the log is `/data/vi-lite/paylo
 | Time of Day | 1 to 24 sets the hour, 0 = leave the clock alone | Seen |
 | Third Person FOV | 0 = game, each step adds 5 %, 10 = 150 % | Seen |
 | Skip intro logos | No logo movie at start | Seen |
+| Freecam | Off by default. Turn it on in the tab, then **R3 + D-pad Left** to fly: left stick moves, right stick looks, R1 / L1 up / down, R2 faster, L2 slower, D-pad Up / Down speed | Seen |
 | Gore dead bodies, Dismemberment | Limbs come off, also on dead bodies; slider sets how often | Seen |
 | Explosion Dismemberment | Explosions take limbs off | Not checked |
 | No Vignette | No dark corners when driving fast or aiming | Not checked |
@@ -62,7 +63,7 @@ PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk ./build.sh
 
 - **[ZiZc3](https://github.com/ZiZc3/VI-Patch)**: VI-Patch, which this is built from: the patches, the VI-PATCH tab, the weather / time request code, the FOV and dismemberment code and the game process access
 - **Akoi89**: the 01.003.001 port in `PPSA01547.xml`, used for motion blur, depth of field, lens flare, intro logos and hidden settings
-- **[SoftCastleCode](https://github.com/SoftCastleCode)**: the color filter method that Vivid uses
+- **[SoftCastleCode](https://github.com/SoftCastleCode)**: Freecam, and the color filter method that Vivid uses
 - **[OverkillLabs3](https://github.com/OverkillLabs3)**: the research and patch behind No Dark Edges
 - **[Kemerd / Broadside-RT](https://github.com/Kemerd/Broadside-RT)**: the projection method used by the FOV patch
 

@@ -72,6 +72,8 @@ SPEC = [
      'How often bullets take limbs off. 0 = game default, 100 = always.', None),
     ('fov', 0x9ec9770, CAMERA, 'Third Person FOV',
      'Wider view on foot and in cars. 0 = game default, each step adds 5 %, 10 = 150 %.', None),
+    ('freecam', 0x9ec9810, CAMERA, 'Freecam',   # donor: Gyro Aim
+     'R3 + D-pad Left: free camera on / off. Left stick move, right stick look, R1 / L1 up / down, R2 faster, L2 slower.', None),
     # the donors are upstream sliders we do not use (Color Filter, Filter Strength)
     ('weather', 0x9ec9950, WORLD, 'Weather',
      '0 = game. 1 Sunny, 2 Clear, 3 Scattered clouds, 4 Clouds, 5 Overcast, 6 Haze, 7 Misty, 8 Fog, 9 Drizzle, '
@@ -264,6 +266,33 @@ body += tail + b'\x0f\x84' + struct.pack('<i', 0x14cbc68 - (at + 6)) + b'\xe9' +
 feat.append((RQ_CAVE, bytes(len(body)), body))
 assert new.rd(0x14cb4d5, 6) == bytes.fromhex('0f848d070000')
 wx_hooks = [(0x14cb4d5, new.rd(0x14cb4d5, 6), b'\xe9' + struct.pack('<i', RQ_CAVE - (0x14cb4d5 + 5)) + b'\x90')]
+# ---- Freecam (SoftCastleCode, VI-Patch src/asm/freecam.asm), re-aimed: one cave, a pad hook and a camera hook. The
+# camera frame offsets on the stack and the pad layout are the same in both builds.
+FC_CAVE, FC_S = 0x8ec9700, 0xE6E3D00
+fc_up = bytes.fromhex(re.search(r'\{0x8f6b000, 945, "[0-9a-f]+", "([0-9a-f]+)"\}', SRC).group(1))
+FC_RANGES = ((0xe063630, 0x1000, 0xdf7fcb0), (0xe064d48, 8, 0xdf813c8), (0xd826970, 0x40, 0xd7427b0),
+             (0xe3be220, 4, 0xe2da8a0), (0xe7c7e00, 0x80, FC_S), (0x840f87a, 1, 0x8386fda), (0xa79b53, 1, 0x97b8a3))
+fc_map = {}
+for x in md.disasm(fc_up, 0x8f6b000):
+    t = None
+    if (x.group(capstone.CS_GRP_JUMP) or x.group(capstone.CS_GRP_CALL)) and x.imm_size == 4:
+        t = x.operands[0].imm
+    elif 'rip' in x.op_str:
+        t = x.address + x.size + x.disp
+    if t is None or 0x8f6b000 <= t < 0x8f6b000 + len(fc_up):
+        continue
+    for lo, n, nlo in FC_RANGES:
+        if lo <= t < lo + n:
+            fc_map[t] = nlo + t - lo
+fc_code = relocate(0x8f6b000, fc_up, FC_CAVE, fc_map)            # stops on any target outside FC_RANGES
+feat.append((FC_CAVE, bytes(len(fc_code)), fc_code))
+fc_hooks = []
+for old_site, site, old_hook in ((0x840f873, 0x8386fd3, 'e988b7b5009090'), (0xa79b4c, 0x97b89c, 'e99a174f089090')):
+    target = old_site + 5 + struct.unpack('<i', bytes.fromhex(old_hook)[1:5])[0]
+    nb = b'\xe9' + struct.pack('<i', FC_CAVE + (target - 0x8f6b000) - (site + 5)) + b'\x90\x90'
+    orig = new.rd(site, 7)
+    assert orig[:3] == old.rd(old_site, 7)[:3]                   # same instruction, maybe another distance
+    fc_hooks.append((site, orig, nb))
 used = []
 for a, o, nb in writes + feat:
     assert new.rd(a, len(nb)) == bytes(len(nb)) and a + len(nb) <= 0x8ecc000, ('cave space', hex(a))
@@ -298,23 +327,23 @@ with open(os.path.join(TOOLS, '..', 'menu.h'), 'w') as f:
     for i, (a, o, nb) in enumerate(writes + hooks):
         f.write(f'  {{{a:#x}, {len(nb)}, mo{i}, mn{i}}},\n')
     f.write('};\n')
-    f.write('enum { ROW_PATCH, ROW_START, ROW_VIVID, ROW_STRENGTH, ROW_DM, ROW_FOV, ROW_WEATHER, ROW_TIME };\n')
+    f.write('enum { ROW_PATCH, ROW_START, ROW_VIVID, ROW_STRENGTH, ROW_DM, ROW_FOV, ROW_WEATHER, ROW_TIME, ROW_FREECAM };\n')
     f.write('struct mrow { int kind; uint32_t title_rva, key, val_rva; const char *group; int max; };\n')
     f.write('static const struct mrow MENU_ROWS[] = {\n')
-    kinds = {'patch': 'ROW_PATCH', 'start': 'ROW_START', 'vivid': 'ROW_VIVID', 'strength': 'ROW_STRENGTH', 'dm': 'ROW_DM', 'fov': 'ROW_FOV', 'weather': 'ROW_WEATHER', 'time': 'ROW_TIME'}
+    kinds = {'patch': 'ROW_PATCH', 'start': 'ROW_START', 'vivid': 'ROW_VIVID', 'strength': 'ROW_STRENGTH', 'dm': 'ROW_DM', 'fov': 'ROW_FOV', 'weather': 'ROW_WEATHER', 'time': 'ROW_TIME', 'freecam': 'ROW_FREECAM'}
     for kind, title_rva, key, val, group, vmax in rows:
         g = f'"{group}"' if group else '0'
         f.write(f'  {{{kinds[kind]}, {title_rva:#x}, {key:#x}u, {val:#x}, {g}, {vmax}}},\n')
     f.write('};\n')
     f.write(f'#define S_FOV {S_FOV:#x}u\n#define DM_CH {DM_CH:#x}u\n')
-    f.write(f'#define RQ_WEATHER {RQ_WEATHER:#x}u\n#define RQ_TIME {RQ_TIME:#x}u\n#define WX_TABLE 0xd6b2440u\n#define WX_NOW 0xd6b278cu\n')
+    f.write(f'#define RQ_WEATHER {RQ_WEATHER:#x}u\n#define RQ_TIME {RQ_TIME:#x}u\n#define WX_TABLE 0xd6b2440u\n#define WX_NOW 0xd6b278cu\n#define FC_S {FC_S:#x}u\n')
     for i, (a, o, nb) in enumerate(feat):
         arr(f'fo{i}', o); arr(f'fn{i}', nb)
     f.write('static const struct mcode FEAT_CAVES[] = {\n')
     for i, (a, o, nb) in enumerate(feat):
         f.write(f'  {{{a:#x}, {len(nb)}, fo{i}, fn{i}}},\n')
     f.write('};\n')
-    for var, name, lines in (('FOV_HOOKS', 'Third person FOV', fov_hooks), ('DM_HOOKS', 'Dismemberment', dm_hooks), ('WX_HOOKS', 'Weather and time', wx_hooks)):
+    for var, name, lines in (('FOV_HOOKS', 'Third person FOV', fov_hooks), ('DM_HOOKS', 'Dismemberment', dm_hooks), ('WX_HOOKS', 'Weather and time', wx_hooks), ('FC_HOOKS', 'Freecam', fc_hooks)):
         f.write(f'static const struct pline {var}_L[] = {{\n')
         for a, o, nb in lines:
             f.write(f'  {{{a:#x}, {len(nb)}, "{o.hex()}", "{nb.hex()}"}},\n')
