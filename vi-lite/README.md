@@ -42,7 +42,13 @@ Same spot, taken on PS5 (SDR screenshots).
 
 ## Use it as a base
 
-Fork it and add your own mods: the VI-PATCH tab in Settings, with toggles and sliders, is already working. Note that `menu.h` is generated and its generator is not included, so a new row means writing the row data yourself or writing a new generator.
+Fork it and add your own mods: the VI-PATCH tab in Settings, with toggles and sliders, is already working.
+
+To add a row, add a line to `SPEC` in `tools/gen_menu.py`, rebuild `menu.h`, then handle the new row in `vi-lite.c`. The generator needs your own decrypted game files (never commit them) and `pip install capstone`:
+
+```bash
+VI_GAMES=/path/to/games python3 tools/gen_menu.py   # games/01.002.001/eboot.bin and games/01.003.001/eboot.bin
+```
 
 ## Build
 
@@ -50,7 +56,7 @@ Fork it and add your own mods: the VI-PATCH tab in Settings, with toggles and sl
 PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk ./build.sh
 ```
 
-`patches.h` and `menu.h` hold the addresses for 01.003.001 only; the scripts that generated them need a copy of the game and are not included. Another game version needs new addresses.
+`patches.h` and `menu.h` hold the addresses for 01.003.001 only. Another game version needs new addresses.
 
 ## Credits
 
