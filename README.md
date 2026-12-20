@@ -17,7 +17,17 @@ A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
 
 Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, Freecam, Custom Radio (your own music), gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
 
-**Download:** [`vi-lite.elf`](vi-lite/vi-lite.elf), then send it before you start the game.
+**Download:** [`vi-lite.elf`](https://github.com/cippy-9/Miami-Patch/releases/latest) from the latest release (or [from this repository](vi-lite/vi-lite.elf)), then send it before you start the game.
+
+### New in 0.8: Custom Radio
+
+Play your own music on the in-game radio.
+
+1. Put MP3, FLAC, WAV or OGG files in `/data/vi-patch/radio/` on the PS5.
+2. Send `vi-lite.elf`, start the game and load your save.
+3. In a car, pick **Custom** on the radio wheel.
+
+Skip songs with **R2 / L2** while the wheel is open, or **L3 + D-pad Right / Left** at any time. More in the [vi-lite README](vi-lite/README.md#custom-radio).
 
 | Vivid off | Vivid on (strength 10) |
 |---|---|
