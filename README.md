@@ -5,17 +5,17 @@
 </p>
 
 <p align="center">
-  <code>01.003.001</code> with vi-lite &nbsp;&middot;&nbsp;
-  <code>01.002.001</code> with the VI-Patch payload
+  <code>PPSA01547 01.003.001</code> with vi-lite &nbsp;&middot;&nbsp;
+  <code>PPSA38500 01.002.001</code> with the VI-Patch payload
 </p>
 
 ---
 
 A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
 
-## GTA VI 01.003.001 (latest)
+## GTA VI PPSA01547, 01.003.001 (latest)
 
-For **PPSA01547, 01.003.001** use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
+Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
 
 **Download:** [`vi-lite.elf`](vi-lite/vi-lite.elf), then send it before you start the game.
 
@@ -23,7 +23,7 @@ For **PPSA01547, 01.003.001** use [**vi-lite**](vi-lite/): a small payload with 
 |---|---|
 | <a href="images/vivid/off.jpg"><img src="images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="images/vivid/on.jpg"><img src="images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
 
-## GTA VI 01.002.001
+## GTA VI PPSA38500, 01.002.001
 
 The VI-Patch payload with two payload-only changes:
 
