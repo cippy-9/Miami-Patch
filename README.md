@@ -38,6 +38,25 @@ For the newer game version (**PPSA01547, 01.003.001**) use [**vi-lite**](vi-lite
 |---|---|
 | <a href="images/vivid/off.jpg"><img src="images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="images/vivid/on.jpg"><img src="images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
 
+### Contributing
+
+This is a personal fork and I am not actively maintaining it.
+
+- **Pull requests:** only fixes for mods that are already here (for example, you got No Lens Flare working when it did not).
+- **New features:** not accepted here, but **you are welcome to fork** and use this as your base. [vi-lite](vi-lite/) already has its own tab in the game's Settings, with toggles and sliders, so you can add your own mods to it.
+- **Issues:** closed.
+
+### Credits
+
+This fork is other people's work with a few changes on top. Thank you to:
+
+- **[ZiZc3](https://github.com/ZiZc3/VI-Patch)**: VI-Patch itself, the base of everything here
+- **Akoi89**: the 01.003.001 port used by vi-lite
+- **[SoftCastleCode](https://github.com/SoftCastleCode)**: the color filter that Vivid is built on
+- **[OverkillLabs3](https://github.com/OverkillLabs3)**: No Dark Edges
+- **[Kemerd / Broadside-RT](https://github.com/Kemerd/Broadside-RT)**: the projection method of the FOV patch
+- Everyone in the [full VI-Patch credits](#credits-1) at the bottom, including Criminal, HSgod, Eizovoid, illusionyy, idarius, TaPiOn-, Swordpdf, gfgerard and lowbit
+
 The rest of this README is from the original VI-Patch.
 
 ---

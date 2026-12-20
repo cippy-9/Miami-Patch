@@ -40,6 +40,10 @@ Same spot, taken on PS5 (SDR screenshots).
 |---|---|
 | <a href="../images/vivid/off.jpg"><img src="../images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="../images/vivid/on.jpg"><img src="../images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
 
+## Use it as a base
+
+Fork it and add your own mods: the VI-PATCH tab in Settings, with toggles and sliders, is already working. Note that `menu.h` is generated and its generator is not included, so a new row means writing the row data yourself or writing a new generator.
+
 ## Build
 
 ```bash
