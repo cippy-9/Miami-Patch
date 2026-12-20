@@ -24,6 +24,7 @@ Settings are kept in `/data/vi-lite/config.txt`, the log is `/data/vi-lite/paylo
 | Third Person FOV | 0 = game, each step adds 5 %, 10 = 150 % | Seen |
 | Skip intro logos | No logo movie at start | Seen |
 | Freecam | Off by default. Turn it on in the tab, then **R3 + D-pad Left** to fly: left stick moves, right stick looks, R1 / L1 up / down, R2 faster, L2 slower, D-pad Up / Down speed | Seen |
+| Custom Radio | A **Custom** station on the radio wheel that plays your own music, with skip buttons (see below) | Seen |
 | Gore dead bodies, Dismemberment | Limbs come off, also on dead bodies; slider sets how often | Seen |
 | Explosion Dismemberment | Explosions take limbs off | Not checked |
 | No Vignette | No dark corners when driving fast or aiming | Not checked |
@@ -32,6 +33,21 @@ Settings are kept in `/data/vi-lite/config.txt`, the log is `/data/vi-lite/paylo
 | No Depth of Field | No background blur | Not checked |
 | No Lens Flare | No lens flares | Not checked |
 | Unlock hidden settings | Shows the settings the game hides (no row in the tab) | Not checked |
+
+## Custom Radio
+
+1. Put MP3, FLAC, WAV or OGG files in `/data/vi-patch/radio/` on the PS5.
+2. Send `vi-lite.elf`, start the game and load your save. A notification says **Custom radio ready**.
+3. In a car, pick **Custom** on the radio wheel. The song title shows under the name (at most 17 characters).
+
+| Button | What it does |
+|---|---|
+| **R2 / L2**, radio wheel open | Next / previous song |
+| **L3 + D-pad Right / Left** | Next / previous song, any time Custom plays |
+
+The music player is a second program that `vi-lite` starts through the ELF loader on port 9021. **Custom Radio** in the VI-PATCH tab is on by default. Folders, cover pictures and USB drives of the upstream Custom radio are not set up here.
+
+`radio/` holds the upstream audio code and music player with their addresses changed for 01.003.001. `tools/gen_radio.py` rebuilds it from `src/`.
 
 ## Vivid
 
@@ -61,7 +77,9 @@ PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk ./build.sh
 
 ## Credits
 
-- **[ZiZc3](https://github.com/ZiZc3/VI-Patch)**: VI-Patch, which this is built from: the patches, the VI-PATCH tab, the weather / time request code, the FOV and dismemberment code and the game process access
+- **[ZiZc3](https://github.com/ZiZc3/VI-Patch)**: VI-Patch, which this is built from: the patches, the VI-PATCH tab, the weather / time request code, the FOV and dismemberment code, Custom Radio and its music player, and the game process access
+- **[lowbit](https://github.com/lowbit)**: the song name on the wheel, the R2 / L2 skip and other work on Custom Radio
+- **[mackron / dr_libs](https://github.com/mackron/dr_libs)** and **Sean Barrett / stb_vorbis**: the music decoders in the player
 - **Akoi89**: the 01.003.001 port in `PPSA01547.xml`, used for motion blur, depth of field, lens flare, intro logos and hidden settings
 - **[SoftCastleCode](https://github.com/SoftCastleCode)**: Freecam, and the color filter method that Vivid uses
 - **[OverkillLabs3](https://github.com/OverkillLabs3)**: the research and patch behind No Dark Edges

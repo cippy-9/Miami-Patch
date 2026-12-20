@@ -15,7 +15,7 @@ A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
 
 ## GTA VI PPSA01547, 01.003.001 (latest)
 
-Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, Freecam, gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
+Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, Freecam, Custom Radio (your own music), gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
 
 **Download:** [`vi-lite.elf`](vi-lite/vi-lite.elf), then send it before you start the game.
 

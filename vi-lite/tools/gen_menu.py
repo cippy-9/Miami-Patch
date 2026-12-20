@@ -74,6 +74,8 @@ SPEC = [
      'Wider view on foot and in cars. 0 = game default, each step adds 5 %, 10 = 150 %.', None),
     ('freecam', 0x9ec9810, CAMERA, 'Freecam',   # donor: Gyro Aim
      'R3 + D-pad Left: free camera on / off. Left stick move, right stick look, R1 / L1 up / down, R2 faster, L2 slower.', None),
+    ('radio', 0x9ec9860, CAMERA, 'Custom Radio',   # donor: Gyro Third Person
+     'Your own music (in /data/vi-patch/radio) on the radio wheel. R2 / L2 on the wheel or L3 + D-pad Right / Left skip songs.', None),
     # the donors are upstream sliders we do not use (Color Filter, Filter Strength)
     ('weather', 0x9ec9950, WORLD, 'Weather',
      '0 = game. 1 Sunny, 2 Clear, 3 Scattered clouds, 4 Clouds, 5 Overcast, 6 Haze, 7 Misty, 8 Fog, 9 Drizzle, '
@@ -327,10 +329,10 @@ with open(os.path.join(TOOLS, '..', 'menu.h'), 'w') as f:
     for i, (a, o, nb) in enumerate(writes + hooks):
         f.write(f'  {{{a:#x}, {len(nb)}, mo{i}, mn{i}}},\n')
     f.write('};\n')
-    f.write('enum { ROW_PATCH, ROW_START, ROW_VIVID, ROW_STRENGTH, ROW_DM, ROW_FOV, ROW_WEATHER, ROW_TIME, ROW_FREECAM };\n')
+    f.write('enum { ROW_PATCH, ROW_START, ROW_VIVID, ROW_STRENGTH, ROW_DM, ROW_FOV, ROW_WEATHER, ROW_TIME, ROW_FREECAM, ROW_RADIO };\n')
     f.write('struct mrow { int kind; uint32_t title_rva, key, val_rva; const char *group; int max; };\n')
     f.write('static const struct mrow MENU_ROWS[] = {\n')
-    kinds = {'patch': 'ROW_PATCH', 'start': 'ROW_START', 'vivid': 'ROW_VIVID', 'strength': 'ROW_STRENGTH', 'dm': 'ROW_DM', 'fov': 'ROW_FOV', 'weather': 'ROW_WEATHER', 'time': 'ROW_TIME', 'freecam': 'ROW_FREECAM'}
+    kinds = {'patch': 'ROW_PATCH', 'start': 'ROW_START', 'vivid': 'ROW_VIVID', 'strength': 'ROW_STRENGTH', 'dm': 'ROW_DM', 'fov': 'ROW_FOV', 'weather': 'ROW_WEATHER', 'time': 'ROW_TIME', 'freecam': 'ROW_FREECAM', 'radio': 'ROW_RADIO'}
     for kind, title_rva, key, val, group, vmax in rows:
         g = f'"{group}"' if group else '0'
         f.write(f'  {{{kinds[kind]}, {title_rva:#x}, {key:#x}u, {val:#x}, {g}, {vmax}}},\n')

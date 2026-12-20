@@ -2,7 +2,7 @@
  * Patches, menu, weather / time, FOV and dismemberment caves: VI-Patch by ZiZc3 (https://github.com/ZiZc3/VI-Patch).
  * 01.003.001 addresses for motion blur, depth of field, lens flare, intro logos and hidden settings: Akoi89's
  * PPSA01547.xml. Color filter method and Freecam: SoftCastleCode. No Dark Edges: OverkillLabs3. FOV projection filter:
- * Kemerd / VIctory-NVIDIA-RT (GPL-3.0). */
+ * Kemerd / VIctory-NVIDIA-RT (GPL-3.0). Custom radio: VI-Patch (ZiZc3 and contributors). */
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -25,7 +25,7 @@
 #include "patches.h"
 #include "menu.h"
 
-#define VERSION "0.7"
+#define VERSION "0.8"
 #define DIR_    "/data/vi-lite"
 #define TITLE   "PPSA01547"
 #define LOCK_PORT 47992
@@ -56,18 +56,19 @@ static pid_t g_pid_of_game;
 #define CFG DIR_ "/config.txt"
 static int g_on[32], g_vivid, g_strength, g_menu, g_dm, g_fov, g_feat;
 static int g_freecam;                  /* off unless asked for */
+static int g_radio;                    /* only does something when there is music in /data/vi-patch/radio */
 static int g_weather, g_time;          /* not kept: every launch starts with the game's own weather and clock */
 static void load_config(void) {
     for (int i = 0; i < NG; i++) g_on[i] = 1;
     g_vivid = 1; g_strength = 10; g_menu = 1; g_dm = 0; g_fov = 0;
-    g_weather = 0; g_time = 0; g_freecam = 0;
+    g_weather = 0; g_time = 0; g_freecam = 0; g_radio = 1;
     FILE *f = fopen(CFG, "r");
     if (!f) {
         if ((f = fopen(CFG, "w"))) {
             fprintf(f, "# VI-Lite " VERSION ": 1 = on, 0 = off. Read again every time GTA VI starts.\n"
                        "# Vivid strength: 1..10 (10 = full).\n");
             for (int i = 0; i < NG; i++) fprintf(f, "%s=1\n", GROUPS[i].name);
-            fprintf(f, "Vivid=1\nVivid strength=10\nDismemberment=0\nThird person FOV=0\nFreecam=0\n");
+            fprintf(f, "Vivid=1\nVivid strength=10\nDismemberment=0\nThird person FOV=0\nFreecam=0\nCustom radio=1\n");
             fclose(f);
         }
         return;
@@ -82,6 +83,7 @@ static void load_config(void) {
         else if (!strcmp(b, "Vivid strength")) g_strength = v < 0 ? 0 : v > 10 ? 10 : v;
         else if (!strcmp(b, "Menu")) g_menu = v != 0;
         else if (!strcmp(b, "Freecam")) g_freecam = v != 0;
+        else if (!strcmp(b, "Custom radio")) g_radio = v != 0;
         else if (!strcmp(b, "Dismemberment")) g_dm = v < 0 ? 0 : v > 100 ? 100 : v;
         else if (!strcmp(b, "Third person FOV")) g_fov = v < 0 ? 0 : v > 10 ? 10 : v;
         else for (int i = 0; i < NG; i++) if (!strcmp(b, GROUPS[i].name)) g_on[i] = v != 0;
@@ -127,7 +129,7 @@ static void save_config(void) {
                "# Vivid strength: 0..10 (10 = full).\n");
     for (int i = 0; i < NG; i++) fprintf(f, "%s=%d\n", GROUPS[i].name, g_on[i]);
     fprintf(f, "Vivid=%d\nVivid strength=%d\nMenu=%d\n", g_vivid, g_strength, g_menu);
-    fprintf(f, "Dismemberment=%d\nThird person FOV=%d\nFreecam=%d\n", g_dm, g_fov, g_freecam);
+    fprintf(f, "Dismemberment=%d\nThird person FOV=%d\nFreecam=%d\nCustom radio=%d\n", g_dm, g_fov, g_freecam, g_radio);
     fclose(f);
 }
 
@@ -259,6 +261,8 @@ static void feat_install(pid_t pid, uint64_t base) {
     lg("Dismemberment: %s (value %d%%)", g_feat & 2 ? "ready" : "NOT available", g_dm);
 }
 
+#include "radio.h"
+
 /* Weather (0 = game, 1..17) and Time of Day (0 = off, 1..24 = hour). The game's own thread does the work: we leave a
    request and the cave picks it up (VI-Patch's method). */
 static const char *WXN[17] = { "am_sunny", "am_clear", "am_scattered_clouds", "am_clouds", "am_overcast", "am_haze",
@@ -337,6 +341,7 @@ static void menu_tick(uint64_t base, int *last, int *synced) {
         int have = r->kind == ROW_VIVID ? g_vivid : r->kind == ROW_STRENGTH ? g_strength :
                    r->kind == ROW_DM ? g_dm : r->kind == ROW_FOV ? g_fov :
                    r->kind == ROW_WEATHER ? g_weather : r->kind == ROW_TIME ? g_time : r->kind == ROW_FREECAM ? g_freecam :
+                   r->kind == ROW_RADIO ? g_radio :
                    gi >= 0 && g_on[gi];
         if (!*synced) {
             v = (uint32_t)have;
@@ -363,6 +368,7 @@ static void menu_tick(uint64_t base, int *last, int *synced) {
             if (freecam_set(base, want)) { notify("Freecam: could not switch"); continue; }
             g_freecam = want; notify("Freecam %s", want ? "ready: R3 + D-pad Left" : "disabled");
         }
+        else if (r->kind == ROW_RADIO) { g_radio = want; notify("Custom radio %s", want ? "on" : "off"); }
         else if (gi >= 0 && r->kind == ROW_START) { g_on[gi] = want; notify("%s %s (next start)", r->group, want ? "on" : "off"); }
         else if (gi >= 0) {
             if (group_set(base, &GROUPS[gi], want)) { notify("%s: could not switch", r->group); continue; }
@@ -428,11 +434,14 @@ static void game_loop(uint64_t base) {
     int last_n = -1, stable = 0, said = 0;
     int last[sizeof MENU_ROWS / sizeof MENU_ROWS[0]] = { 0 }, synced = 0;
     for (int tick = 0;; tick++) {
-        usleep(100000);
+        usleep(50000);
+        if (R.state == 1) skip_tick(base);              /* buttons: every 50 ms, a quick tap is not missed */
+        usleep(50000);
         if (proc_cr3(g_pid_of_game) != g_cr3) return;   /* game gone: never walk its freed page tables */
         if (g_menu) menu_tick(base, last, &synced);
         world_tick(base);
         freecam_tick(base);
+        radio_tick(base, g_radio);
         if (!(tick % 10)) {                             /* once a second: modifier table stable, then the host */
             int n = cf_mods_count(&m);
             if (n <= 0 || n != last_n) { last_n = n; stable = 0; host = -1; continue; }
@@ -471,6 +480,7 @@ int main(void) {
         g_pid_of_game = pid;
         if (base && g_cr3) { patch_game(pid, base); game_loop(base); }
         else notify("could not reach the game");
+        if (R.state == 1) { radio_cmd("pause"); R.state = 0; }
         lg("waiting for the next launch");
         while (find_gta() == pid) usleep(500000);
     }
