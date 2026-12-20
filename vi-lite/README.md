@@ -1,0 +1,55 @@
+# vi-lite (GTA VI 01.003.001)
+
+A small payload for **PPSA01547, version 01.003.001**, with only the VI-Patch mods this fork's owner uses, plus its own **VI-PATCH** tab in the game's Settings. Built on [VI-Patch](https://github.com/ZiZc3/VI-Patch) by ZiZc3. Tested on PS5 firmware **13.60**.
+
+This is separate from the upstream payload in `src/`, which is made for 01.002.001 / 01.002.002. Do not run both.
+
+## Use
+
+1. Send `vi-lite.elf` with your payload loader **before** you start the game.
+2. Start the game. A notification says how many patches were applied.
+3. Change the mods in **Settings → VI-PATCH**.
+
+Settings are kept in `/data/vi-lite/config.txt`, the log is `/data/vi-lite/payload.log`. Weather and Time of Day are not kept: every launch starts with the game's own.
+
+## Mods
+
+"Seen" means the effect was checked in the game. "Not checked" means the patch goes in without errors but nobody has confirmed the effect on screen yet.
+
+| Mod | What it does | Status |
+|---|---|---|
+| Vivid, Vivid Strength | More saturation, contrast and a small exposure boost (0 to 10) | Seen |
+| Weather | 0 = game, 1 to 17 picks a weather | Seen |
+| Time of Day | 1 to 24 sets the hour, 0 = leave the clock alone | Seen |
+| Third Person FOV | 0 = game, each step adds 5 %, 10 = 150 % | Seen |
+| Skip intro logos | No logo movie at start | Seen |
+| Gore dead bodies, Dismemberment | Limbs come off, also on dead bodies; slider sets how often | Seen |
+| Explosion Dismemberment | Explosions take limbs off | Not checked |
+| No Vignette | No dark corners when driving fast or aiming | Not checked |
+| No Dark Edges | No darkening at the edges of the screen | Not checked |
+| No Motion Blur | Removes motion blur | Not checked |
+| No Depth of Field | No background blur | Not checked |
+| No Lens Flare | No lens flares | Not checked |
+| Unlock hidden settings | Shows the settings the game hides (no row in the tab) | Not checked |
+
+## Build
+
+```bash
+PS5_PAYLOAD_SDK=/path/to/ps5-payload-sdk ./build.sh
+```
+
+`patches.h` and `menu.h` hold the addresses for 01.003.001 only; the scripts that generated them need a copy of the game and are not included. Another game version needs new addresses.
+
+## Credits
+
+- **[ZiZc3](https://github.com/ZiZc3/VI-Patch)**: VI-Patch, which this is built from: the patches, the VI-PATCH tab, the weather / time request code, the FOV and dismemberment code and the game process access
+- **Akoi89**: the 01.003.001 port in `PPSA01547.xml`, used for motion blur, depth of field, lens flare, intro logos and hidden settings
+- **[SoftCastleCode](https://github.com/SoftCastleCode)**: the color filter method that Vivid uses
+- **[OverkillLabs3](https://github.com/OverkillLabs3)**: the research and patch behind No Dark Edges
+- **[Kemerd / Broadside-RT](https://github.com/Kemerd/Broadside-RT)**: the projection method used by the FOV patch
+
+The credits in the main [README](../README.md) apply too.
+
+## Licence note
+
+The upstream repository has no licence file. The FOV code carries a **GPL-3.0** note in its source (`src/asm/fov.asm`), because its filter rule is derived from VIctory-NVIDIA-RT.
