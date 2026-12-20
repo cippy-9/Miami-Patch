@@ -13,7 +13,7 @@
 
 A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
 
-## GTA VI PPSA01547, 01.003.001 (latest)
+## PPSA01547, 01.003.001 (latest)
 
 Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, Freecam, Custom Radio (your own music), gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
 
@@ -33,7 +33,7 @@ Skip songs with **R2 / L2** while the wheel is open, or **L3 + D-pad Right / Lef
 |---|---|
 | <a href="images/vivid/off.jpg"><img src="images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="images/vivid/on.jpg"><img src="images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
 
-## GTA VI PPSA38500, 01.002.001
+## PPSA38500, 01.002.001
 
 The VI-Patch payload with two payload-only changes:
 
@@ -64,7 +64,7 @@ This is a personal fork and I am not actively maintaining it.
 This fork is other people's work with a few changes on top. Thank you to:
 
 - **[ZiZc3](https://github.com/ZiZc3/VI-Patch)**: VI-Patch itself, the base of everything here
-- **Akoi89**: the 01.003.001 port used by vi-lite
+- **[Akoi89](https://github.com/Akoi89)**: Some 01.003.001 port used by vi-lite
 - **[SoftCastleCode](https://github.com/SoftCastleCode)**: Freecam, and the color filter that Vivid is built on
 - **[OverkillLabs3](https://github.com/OverkillLabs3)**: No Dark Edges
 - **[Kemerd / Broadside-RT](https://github.com/Kemerd/Broadside-RT)**: the projection method of the FOV patch
