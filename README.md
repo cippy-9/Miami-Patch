@@ -34,6 +34,10 @@ Tested on GTA VI **01.002.001**, PS5 firmware **13.60**.
 
 For the newer game version (**PPSA01547, 01.003.001**) use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change above.
 
+| Vivid off | Vivid on (strength 10) |
+|---|---|
+| <a href="images/vivid/off.jpg"><img src="images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="images/vivid/on.jpg"><img src="images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
+
 The rest of this README is from the original VI-Patch.
 
 ---

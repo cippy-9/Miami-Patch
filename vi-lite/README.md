@@ -32,6 +32,14 @@ Settings are kept in `/data/vi-lite/config.txt`, the log is `/data/vi-lite/paylo
 | No Lens Flare | No lens flares | Not checked |
 | Unlock hidden settings | Shows the settings the game hides (no row in the tab) | Not checked |
 
+## Vivid
+
+Same spot, taken on PS5 (SDR screenshots).
+
+| Vivid off | Vivid on (strength 10) |
+|---|---|
+| <a href="../images/vivid/off.jpg"><img src="../images/vivid/off.jpg" width="420" alt="Vivid off"></a> | <a href="../images/vivid/on.jpg"><img src="../images/vivid/on.jpg" width="420" alt="Vivid on"></a> |
+
 ## Build
 
 ```bash
