@@ -19,6 +19,9 @@ Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, t
 
 **Download:** [`vi-lite.elf`](https://github.com/cippy-9/Miami-Patch/releases/latest) from the latest release (or [from this repository](vi-lite/vi-lite.elf)), then send it before you start the game.
 
+> [!NOTE]
+> vi-lite is **not** in PS5 Payload Manager. Send `vi-lite.elf` yourself with your payload loader.
+
 ### New in 0.8: Custom Radio
 
 Play your own music on the in-game radio.
