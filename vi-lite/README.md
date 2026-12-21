@@ -10,7 +10,7 @@ This is separate from the upstream payload in `src/`, which is made for 01.002.0
 2. Start the game. A notification says how many patches were applied.
 3. Change the mods in **Settings → VI-PATCH**.
 
-vi-lite is **not** in PS5 Payload Manager: send the file yourself with your payload loader.
+vi-lite is not in the PS5 Payload Manager list, but you can add it yourself: import `vi-lite.elf` from a USB drive in Payload Manager and run it from there. Any other payload loader works too.
 
 Settings are kept in `/data/vi-lite/config.txt`, the log is `/data/vi-lite/payload.log`. Weather and Time of Day are not kept: every launch starts with the game's own.
 
