@@ -4,6 +4,20 @@ A small payload for **PPSA01547, version 01.003.001**, with only the VI-Patch mo
 
 This is separate from the upstream payload in `src/`, which is made for 01.002.001 / 01.002.002. Do not run both.
 
+## Why it is called "lite"
+
+The full VI-Patch payload does a lot: 60 / 40 FPS unlockers, forced 120 Hz, gyro aim, first person, a long list of color filter presets (Vice Neon, Noir, Old Film, Night Vision and more) and so on. I did not want any of that. I wanted a **light** payload that only adds quality-of-life changes and does not change the frame rate or how hard the game works the console.
+
+So vi-lite leaves out:
+
+- **FPS changes**: no 60 / 40 FPS cap changes, no 120 Hz switch, no frame pacing tricks
+- **The color filter presets**: only **Vivid** is kept, because it is a small picture improvement I actually use
+- **Gyro aim, first person, No clothing and other upstream extras**
+
+What is left is small, easy to turn on and off, and has little that can go wrong: a cleaner picture (no vignette, motion blur, depth of field, lens flare, dark edges), weather and time of day, a wider third person FOV, skip intro logos, gore, Freecam and a Custom Radio for your own music.
+
+If you want the full feature set, use the upstream VI-Patch.
+
 ## Use
 
 1. Send `vi-lite.elf` with your payload loader **before** you start the game.
