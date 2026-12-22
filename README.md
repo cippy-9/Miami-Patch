@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <code>PPSA01547 01.003.001</code> with vi-lite &nbsp;&middot;&nbsp;
+  <code>PPSA01547</code> / <code>PPSA38500</code> <code>01.003.001</code> with vi-lite &nbsp;&middot;&nbsp;
   <code>PPSA38500 01.002.001</code> with the VI-Patch payload
 </p>
 
@@ -13,7 +13,9 @@
 
 A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
 
-## PPSA01547, 01.003.001 (latest)
+## PPSA01547 and PPSA38500, 01.003.001 (latest)
+
+`PPSA01547` and `PPSA38500` share the same 01.003.001 executable, so the same `vi-lite.elf` works on both. It only writes to the game when the bytes in memory match 01.003.001, so on another version it changes nothing.
 
 Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, Freecam, Custom Radio (your own music), gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
 

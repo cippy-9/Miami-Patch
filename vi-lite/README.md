@@ -1,6 +1,6 @@
 # vi-lite (GTA VI 01.003.001)
 
-A small payload for **PPSA01547, version 01.003.001**, with only the VI-Patch mods this fork's owner uses, plus its own **VI-PATCH** tab in the game's Settings. Built on [VI-Patch](https://github.com/ZiZc3/VI-Patch) by ZiZc3. Tested on PS5 firmware **13.60**.
+A small payload for **PPSA01547 or PPSA38500, version 01.003.001** (the same executable under two Title IDs), with only the VI-Patch mods this fork's owner uses, plus its own **VI-PATCH** tab in the game's Settings. Built on [VI-Patch](https://github.com/ZiZc3/VI-Patch) by ZiZc3. Tested on PS5 firmware **13.60**.
 
 This is separate from the upstream payload in `src/`, which is made for 01.002.001 / 01.002.002. Do not run both.
 

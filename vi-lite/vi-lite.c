@@ -1,4 +1,4 @@
-/* vi-lite: a small set of GTA VI mods for 01.003.001 (PPSA01547).
+/* vi-lite: a small set of GTA VI mods for 01.003.001 (PPSA01547 or PPSA38500, same executable).
  * Patches, menu, weather / time, FOV and dismemberment caves: VI-Patch by ZiZc3 (https://github.com/ZiZc3/VI-Patch).
  * 01.003.001 addresses for motion blur, depth of field, lens flare, intro logos and hidden settings: Akoi89's
  * PPSA01547.xml. Color filter method and Freecam: SoftCastleCode. No Dark Edges: OverkillLabs3. FOV projection filter:
@@ -27,7 +27,6 @@
 
 #define VERSION "0.8"
 #define DIR_    "/data/vi-lite"
-#define TITLE   "PPSA01547"
 #define LOCK_PORT 47992
 #define NG (int)(sizeof GROUPS / sizeof GROUPS[0])
 
