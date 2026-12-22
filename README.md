@@ -17,6 +17,8 @@ A personal fork of [VI-Patch](https://github.com/ZiZc3/VI-Patch) 1.9.5 by ZiZc3.
 
 Use [**vi-lite**](vi-lite/): a small payload with Vivid, Weather, Time of Day, third person FOV, Freecam, Custom Radio (your own music), gore and a few screen effect toggles in its own VI-PATCH tab. It does not include the police accuracy change below.
 
+**Why "lite"?** The full VI-Patch payload has a lot: 60 / 40 FPS, forced 120 Hz, gyro aim, first person and many color filter presets. I removed the FPS changes and the silly color filters and kept only the quality-of-life mods, so it stays light and does not change how the game performs. Only **Vivid** is kept from the color filters. What is inside: Vivid, Weather, Time of Day, third person FOV, skip intro logos, Freecam, Custom Radio, gore and dismemberment, and the screen toggles (No Vignette, No Dark Edges, No Motion Blur, No Depth of Field, No Lens Flare). Details are in the [vi-lite README](vi-lite/README.md).
+
 **Download:** [`vi-lite.elf`](https://github.com/cippy-9/Miami-Patch/releases/latest) from the latest release (or [from this repository](vi-lite/vi-lite.elf)), then send it before you start the game.
 
 > [!NOTE]
